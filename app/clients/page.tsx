@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import NewClientForm from "./NewClientForm";
+import EditClientForm from "./EditClientForm";
+import DeleteClientButton from "./DeleteClientButton";
 
 
 export default async function ClientsPage() {
@@ -20,7 +22,9 @@ export default async function ClientsPage() {
   const { data: customers, error } = await supabase
     .from("customers")
     .select("id, name, phone, email")
+    .is("deleted_at", null)
     .order("name");
+    
 
   if (error) {
     return (
@@ -100,20 +104,39 @@ if (!business) {
             </div>
           ) : (
             customers?.map((customer) => (
-              <div
+              <details
                 key={customer.id}
                 className="rounded-xl bg-white p-6 shadow"
               >
-                <h2 className="text-lg font-semibold text-gray-900">
-                  {customer.name}
-                </h2>
+                <summary className="cursor-pointer list-none">
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">
+                      {customer.name}
+                    </h2>
 
-                <div className="mt-2 space-y-1 text-gray-600">
-                  <p>{customer.email}</p>
-                  <p>{customer.phone}</p>
-                </div>
-              </div>
-            ))
+                    <div className="mt-2 space-y-1 text-gray-600">
+                      <p>{customer.email}</p>
+                      <p>{customer.phone}</p>
+                    </div>
+
+                    <p className="mt-3 text-sm font-medium text-gray-500">
+                      Editar cliente
+                    </p>
+                  </div>
+                </summary>
+
+                <EditClientForm
+                  clientId={customer.id}
+                  initialName={customer.name}
+                  initialPhone={customer.phone ?? ""}
+                  initialEmail={customer.email ?? ""}
+                />
+                <DeleteClientButton
+                  clientId={customer.id}
+                  clientName={customer.name}
+                />
+              </details>
+              ))
           )}
         </div>
       </div>
