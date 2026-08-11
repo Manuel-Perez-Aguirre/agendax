@@ -68,7 +68,7 @@ export default function NewServiceForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="Consulta psicológica"
         />
       </div>
@@ -85,7 +85,7 @@ export default function NewServiceForm({
           id="description"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="Consulta individual de 60 minutos"
           rows={3}
         />
@@ -106,7 +106,7 @@ export default function NewServiceForm({
           value={durationMinutes}
           onChange={(event) => setDurationMinutes(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="60"
         />
       </div>
@@ -126,7 +126,7 @@ export default function NewServiceForm({
           step="0.01"
           value={price}
           onChange={(event) => setPrice(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="700"
         />
       </div>

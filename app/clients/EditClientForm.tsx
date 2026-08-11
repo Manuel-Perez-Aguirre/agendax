@@ -68,7 +68,7 @@ export default function EditClientForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
         />
       </div>
 
@@ -85,7 +85,7 @@ export default function EditClientForm({
           type="tel"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
         />
       </div>
 
@@ -102,7 +102,7 @@ export default function EditClientForm({
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
         />
       </div>
 

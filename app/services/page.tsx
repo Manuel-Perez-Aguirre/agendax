@@ -115,9 +115,17 @@ if (!business) {
                                   <summary className="cursor-pointer list-none">
                                       <div className="flex items-start justify-between">
                                           <div>
-                                              <h2 className="text-lg font-semibold text-gray-900">
-                                                  {service.name}
-                                              </h2>
+                                              <div className="flex items-center gap-3">
+                                                  <span
+                                                      className={`h-3 w-3 rounded-full ${service.active ? "bg-green-500" : "bg-red-500"
+                                                          }`}
+                                                      aria-label={service.active ? "Servicio activo" : "Servicio desactivado"}
+                                                  />
+
+                                                  <h2 className="text-lg font-semibold text-gray-900">
+                                                      {service.name}
+                                                  </h2>
+                                              </div>
 
                                               {service.description && (
                                                   <p className="mt-1 text-gray-600">

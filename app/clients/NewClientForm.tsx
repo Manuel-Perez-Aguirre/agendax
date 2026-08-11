@@ -64,7 +64,7 @@ export default function NewClientForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="Nombre del cliente"
         />
       </div>
@@ -82,7 +82,7 @@ export default function NewClientForm({
           type="tel"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="6691234567"
         />
       </div>
@@ -100,7 +100,7 @@ export default function NewClientForm({
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
           placeholder="cliente@email.com"
         />
       </div>

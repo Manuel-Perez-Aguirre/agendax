@@ -76,7 +76,7 @@ export default function EditServiceForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
         />
       </div>
 
@@ -112,7 +112,7 @@ export default function EditServiceForm({
           value={durationMinutes}
           onChange={(event) => setDurationMinutes(event.target.value)}
           required
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
         />
       </div>
 
@@ -131,7 +131,7 @@ export default function EditServiceForm({
           step="0.01"
           value={price}
           onChange={(event) => setPrice(event.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2"
         />
       </div>
 

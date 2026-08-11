@@ -70,7 +70,7 @@ export default async function DashboardPage() {
                 key={business?.id}
                 className="rounded-xl bg-white p-6 shadow"
               >
-                <h3 className="text-xl font-semibold">
+                <h3 className="text-xl font-semibold text-gray-900">
                   {business?.name}
                 </h3>
 
@@ -108,7 +108,7 @@ export default async function DashboardPage() {
                 key={customer.id}
                 className="rounded-xl bg-white p-6 shadow"
               >
-                <h3 className="text-lg font-semibold">
+                <h3 className="text-lg font-semibold text-gray-900">
                   {customer.name}
                 </h3>
 
