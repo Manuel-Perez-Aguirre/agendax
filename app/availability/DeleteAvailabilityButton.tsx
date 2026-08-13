@@ -45,7 +45,7 @@ export default function DeleteAvailabilityButton({
   }
 
   return (
-    <div className="ml-4">
+    <div className="mt-4">
       <button
         type="button"
         onClick={handleDelete}

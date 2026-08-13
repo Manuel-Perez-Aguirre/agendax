@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import NewAvailabilityForm from "./NewAvailabilityForm";
 import DeleteAvailabilityButton from "./DeleteAvailabilityButton";
+import EditAvailabilityForm from "./EditAvailabilityForm";
+
 
 const DAYS = [
   { value: 1, label: "Lunes" },
@@ -140,19 +142,34 @@ export default async function AvailabilityPage() {
                 ) : (
                   <div className="mt-4 space-y-2">
                     {dayAvailability.map((slot) => (
-                    <div
-                    key={slot.id}
-                    className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3"
-                    >
-                    <span className="text-gray-900">
-                    {slot.start_time.slice(0, 5)} —{" "}
-                    {slot.end_time.slice(0, 5)}
-                </span>
+                    <details
+                            key={slot.id}
+                            className="rounded-lg border border-gray-200"
+                        >
+                            <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
+                                <span className="text-gray-900">
+                                    {slot.start_time.slice(0, 5)} —{" "}
+                                    {slot.end_time.slice(0, 5)}
+                                </span>
 
-                  <DeleteAvailabilityButton
-                    availabilityId={slot.id}
-                  />
-                </div>
+                                <span className="text-sm font-medium text-gray-500">
+                                    Editar
+                                </span>
+                            </summary>
+
+                            <div className="border-t border-gray-200 p-4">
+                                <EditAvailabilityForm
+                                    availabilityId={slot.id}
+                                    initialDayOfWeek={slot.day_of_week}
+                                    initialStartTime={slot.start_time}
+                                    initialEndTime={slot.end_time}
+                                />
+
+                                <DeleteAvailabilityButton
+                                    availabilityId={slot.id}
+                                />
+                            </div>
+                        </details>
                     ))}
                   </div>
                 )}
