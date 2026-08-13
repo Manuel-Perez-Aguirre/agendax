@@ -172,3 +172,45 @@ export async function createAppointment(
     success: true,
   };
 }
+
+export async function updateAppointmentStatus(
+  appointmentId: string,
+  status:
+    | "pending"
+    | "confirmed"
+    | "completed"
+    | "cancelled"
+    | "no_show"
+) {
+  const { supabase, business } = await getBusinessForUser();
+
+  const { data: appointment, error: appointmentError } =
+    await supabase
+      .from("appointments")
+      .select("id")
+      .eq("id", appointmentId)
+      .eq("business_id", business.id)
+      .single();
+
+  if (appointmentError || !appointment) {
+    throw new Error("La cita seleccionada no es válida.");
+  }
+
+  const { error } = await supabase
+    .from("appointments")
+    .update({
+      status,
+    })
+    .eq("id", appointment.id)
+    .eq("business_id", business.id);
+
+  if (error) {
+    throw new Error(
+      `Error actualizando la cita: ${error.message}`
+    );
+  }
+
+  return {
+    success: true,
+  };
+}

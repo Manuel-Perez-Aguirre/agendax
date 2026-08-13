@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import NewAppointmentForm from "./NewAppointmentForm";
+import UpdateAppointmentStatus from "./UpdateAppointmentStatus";
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "Pendiente",
@@ -239,6 +240,10 @@ if (servicesError) {
                         </p>
                       )}
                   </div>
+          <UpdateAppointmentStatus
+           appointmentId={appointment.id}
+           currentStatus={appointment.status}
+            />
                 </div>
               );
             })
