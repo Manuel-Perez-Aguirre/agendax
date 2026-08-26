@@ -63,10 +63,58 @@ export default async function CalendarPage({
       </main>
     );
   }
+const timezone = "America/Mazatlan";
 
 const today = new Intl.DateTimeFormat("en-CA", {
   timeZone: business.timezone,
 }).format(new Date());
+
+const { data: customers, error: customersError } =
+  await supabase
+    .from("customers")
+    .select("id, name")
+    .eq("business_id", business.id)
+    .order("name");
+
+if (customersError) {
+  return (
+    <main className="min-h-screen p-8">
+      <h1 className="text-2xl font-bold">
+        Calendario
+      </h1>
+
+      <p className="mt-4 text-red-600">
+        Error cargando clientes:{" "}
+        {customersError.message}
+      </p>
+    </main>
+  );
+}
+
+const { data: services, error: servicesError } =
+  await supabase
+    .from("services")
+    .select(
+      "id, name, duration_minutes, price"
+    )
+    .eq("business_id", business.id)
+    .eq("active", true)
+    .order("name");
+
+if (servicesError) {
+  return (
+    <main className="min-h-screen p-8">
+      <h1 className="text-2xl font-bold">
+        Calendario
+      </h1>
+
+      <p className="mt-4 text-red-600">
+        Error cargando servicios:{" "}
+        {servicesError.message}
+      </p>
+    </main>
+  );
+}
 
 const selectedDate =
   requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
@@ -152,7 +200,10 @@ const { startOfDay, endOfDay } = getDayRange(
 
         <CalendarDayView
   appointments={appointments ?? []}
-  timezone={business.timezone } selectedDate={selectedDate}
+  customers={customers ?? []}
+  services={services ?? []}
+  timezone={timezone}
+  selectedDate={selectedDate}
 />
       </div>
     </main>

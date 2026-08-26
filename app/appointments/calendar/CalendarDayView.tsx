@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import UpdateAppointmentStatus from "../UpdateAppointmentStatus";
+import EditAppointmentForm from "../EditAppointmentForm";
 
 type AppointmentStatus =
   | "pending"
@@ -44,6 +45,16 @@ type CalendarAppointment = {
 
 type CalendarDayViewProps = {
   appointments: CalendarAppointment[];
+  customers: {
+    id: string;
+    name: string;
+  }[];
+  services: {
+    id: string;
+    name: string;
+    duration_minutes: number;
+    price: number | null;
+  }[];
   timezone: string;
   selectedDate: string;
 };
@@ -116,7 +127,9 @@ function formatTime(
   }).format(new Date(dateString));
 }
 
-function formatSlotTime(totalMinutes: number) {
+function formatSlotTime(
+  totalMinutes: number
+) {
   const hour = Math.floor(
     totalMinutes / 60
   );
@@ -129,8 +142,69 @@ function formatSlotTime(totalMinutes: number) {
   )}:${String(minute).padStart(2, "0")}`;
 }
 
+function getDateFromAppointment(
+  dateString: string,
+  timezone: string
+) {
+  const parts = new Intl.DateTimeFormat(
+    "en-US",
+    {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date(dateString));
+
+  const year =
+    parts.find(
+      (part) => part.type === "year"
+    )?.value ?? "";
+
+  const month =
+    parts.find(
+      (part) => part.type === "month"
+    )?.value ?? "";
+
+  const day =
+    parts.find(
+      (part) => part.type === "day"
+    )?.value ?? "";
+
+  return `${year}-${month}-${day}`;
+}
+
+function getTimeFromAppointment(
+  dateString: string,
+  timezone: string
+) {
+  const parts = new Intl.DateTimeFormat(
+    "en-US",
+    {
+      timeZone: timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }
+  ).formatToParts(new Date(dateString));
+
+  const hour =
+    parts.find(
+      (part) => part.type === "hour"
+    )?.value ?? "00";
+
+  const minute =
+    parts.find(
+      (part) => part.type === "minute"
+    )?.value ?? "00";
+
+  return `${hour}:${minute}`;
+}
+
 export default function CalendarDayView({
   appointments,
+  customers,
+  services,
   timezone,
   selectedDate,
 }: CalendarDayViewProps) {
@@ -140,6 +214,9 @@ export default function CalendarDayView({
     selectedAppointmentId,
     setSelectedAppointmentId,
   ] = useState<string | null>(null);
+
+  const [editing, setEditing] =
+    useState(false);
 
   const totalHeight =
     (END_HOUR - START_HOUR) *
@@ -161,6 +238,9 @@ export default function CalendarDayView({
     );
   });
 
+  /*
+   * Calculamos los espacios libres.
+   */
   const freeSlots: {
     startMinutes: number;
     endMinutes: number;
@@ -220,7 +300,7 @@ export default function CalendarDayView({
             }}
           >
             {/* =================================
-                LÍNEAS PRINCIPALES DE HORAS
+                HORAS
             ================================== */}
             {Array.from(
               {
@@ -388,12 +468,9 @@ export default function CalendarDayView({
                     timezone
                   );
 
-                const calendarStartMinutes =
-                  START_HOUR * 60;
-
                 const top =
                   ((startMinutes -
-                    calendarStartMinutes) /
+                    START_HOUR * 60) /
                     60) *
                   SLOT_HEIGHT;
 
@@ -413,13 +490,15 @@ export default function CalendarDayView({
                   <button
                     type="button"
                     key={appointment.id}
-                    onClick={() =>
+                    onClick={() => {
                       setSelectedAppointmentId(
                         isSelected
                           ? null
                           : appointment.id
-                      )
-                    }
+                      );
+
+                      setEditing(false);
+                    }}
                     className={`absolute left-24 right-4 z-10 overflow-hidden rounded-lg border bg-white p-2 text-left shadow-sm transition active:scale-[0.99] ${
                       isSelected
                         ? "border-black ring-2 ring-gray-200"
@@ -480,115 +559,223 @@ export default function CalendarDayView({
       </div>
 
       {/* =================================
-          DETALLES DE LA CITA
+          PANEL DE DETALLE / EDICIÓN
       ================================== */}
       {selectedAppointment && (
         <div className="mt-4 rounded-xl bg-white p-6 shadow">
-          {(() => {
-            const customer =
-              Array.isArray(
-                selectedAppointment.customer
-              )
-                ? selectedAppointment
-                    .customer[0]
-                : selectedAppointment.customer;
+          {editing ? (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Editar cita
+                  </h2>
 
-            const service =
-              Array.isArray(
-                selectedAppointment.service
-              )
-                ? selectedAppointment
-                    .service[0]
-                : selectedAppointment.service;
+                  <p className="mt-1 text-sm text-gray-600">
+                    Modifica los datos de la cita.
+                  </p>
+                </div>
 
-            return (
-              <>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-xl font-bold text-gray-900">
-                      {customer?.name}
-                    </h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditing(false)
+                  }
+                  className="rounded-lg px-3 py-1 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                >
+                  Cerrar
+                </button>
+              </div>
 
-                    <p className="mt-1 text-gray-600">
-                      {service?.name}
+              <EditAppointmentForm
+                appointmentId={
+                  selectedAppointment.id
+                }
+                customers={customers}
+                services={services}
+                initialCustomerId={
+                  Array.isArray(
+                    selectedAppointment.customer
+                  )
+                    ? selectedAppointment
+                        .customer[0]?.id ?? ""
+                    : selectedAppointment
+                        .customer?.id ?? ""
+                }
+                initialServiceId={
+                  Array.isArray(
+                    selectedAppointment.service
+                  )
+                    ? selectedAppointment
+                        .service[0]?.id ?? ""
+                    : selectedAppointment
+                        .service?.id ?? ""
+                }
+                initialDate={getDateFromAppointment(
+                  selectedAppointment.start_at,
+                  timezone
+                )}
+                initialTime={getTimeFromAppointment(
+                  selectedAppointment.start_at,
+                  timezone
+                )}
+                onCancel={() =>
+                  setEditing(false)
+                }
+              />
+            </>
+          ) : (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    {Array.isArray(
+                      selectedAppointment.customer
+                    )
+                      ? selectedAppointment
+                          .customer[0]
+                          ?.name
+                      : selectedAppointment
+                          .customer?.name}
+                  </h2>
+
+                  <p className="mt-1 text-gray-600">
+                    {Array.isArray(
+                      selectedAppointment.service
+                    )
+                      ? selectedAppointment
+                          .service[0]
+                          ?.name
+                      : selectedAppointment
+                          .service?.name}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedAppointmentId(
+                      null
+                    )
+                  }
+                  className="rounded-lg px-3 py-1 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                >
+                  Cerrar
+                </button>
+              </div>
+
+              <div className="mt-5 grid gap-3 text-sm text-gray-600">
+                <p>
+                  <span className="font-medium text-gray-900">
+                    Cliente:
+                  </span>{" "}
+                  {Array.isArray(
+                    selectedAppointment.customer
+                  )
+                    ? selectedAppointment
+                        .customer[0]
+                        ?.name
+                    : selectedAppointment
+                        .customer?.name}
+                </p>
+
+                <p>
+                  <span className="font-medium text-gray-900">
+                    Servicio:
+                  </span>{" "}
+                  {Array.isArray(
+                    selectedAppointment.service
+                  )
+                    ? selectedAppointment
+                        .service[0]
+                        ?.name
+                    : selectedAppointment
+                        .service?.name}
+                </p>
+
+                <p>
+                  <span className="font-medium text-gray-900">
+                    Horario:
+                  </span>{" "}
+                  {formatTime(
+                    selectedAppointment.start_at,
+                    timezone
+                  )}{" "}
+                  —{" "}
+                  {formatTime(
+                    selectedAppointment.end_at,
+                    timezone
+                  )}
+                </p>
+
+                <p>
+                  <span className="font-medium text-gray-900">
+                    Duración:
+                  </span>{" "}
+                  {Array.isArray(
+                    selectedAppointment.service
+                  )
+                    ? selectedAppointment
+                        .service[0]
+                        ?.duration_minutes
+                    : selectedAppointment
+                        .service
+                        ?.duration_minutes}{" "}
+                  minutos
+                </p>
+
+                {(() => {
+                  const service =
+                    Array.isArray(
+                      selectedAppointment.service
+                    )
+                      ? selectedAppointment
+                          .service[0]
+                      : selectedAppointment
+                          .service;
+
+                  if (
+                    service?.price ===
+                      null ||
+                    service?.price ===
+                      undefined
+                  ) {
+                    return null;
+                  }
+
+                  return (
+                    <p>
+                      <span className="font-medium text-gray-900">
+                        Precio:
+                      </span>{" "}
+                      ${service.price}
                     </p>
-                  </div>
+                  );
+                })()}
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSelectedAppointmentId(
-                        null
-                      )
-                    }
-                    className="rounded-lg px-3 py-1 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                  >
-                    Cerrar
-                  </button>
-                </div>
-
-                <div className="mt-5 grid gap-3 text-sm text-gray-600">
-                  <p>
-                    <span className="font-medium text-gray-900">
-                      Cliente:
-                    </span>{" "}
-                    {customer?.name}
-                  </p>
-
-                  <p>
-                    <span className="font-medium text-gray-900">
-                      Servicio:
-                    </span>{" "}
-                    {service?.name}
-                  </p>
-
-                  <p>
-                    <span className="font-medium text-gray-900">
-                      Horario:
-                    </span>{" "}
-                    {formatTime(
-                      selectedAppointment.start_at,
-                      timezone
-                    )}{" "}
-                    —{" "}
-                    {formatTime(
-                      selectedAppointment.end_at,
-                      timezone
-                    )}
-                  </p>
-
-                  <p>
-                    <span className="font-medium text-gray-900">
-                      Duración:
-                    </span>{" "}
-                    {service?.duration_minutes}{" "}
-                    minutos
-                  </p>
-
-                  {service?.price !==
-                    null &&
-                    service?.price !==
-                      undefined && (
-                      <p>
-                        <span className="font-medium text-gray-900">
-                          Precio:
-                        </span>{" "}
-                        ${service.price}
-                      </p>
-                    )}
-                </div>
-
-                <UpdateAppointmentStatus
-                  appointmentId={
-                    selectedAppointment.id
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditing(true)
                   }
-                  currentStatus={
-                    selectedAppointment.status
-                  }
-                />
-              </>
-            );
-          })()}
+                  className="rounded-lg bg-black px-4 py-3 font-medium text-white hover:bg-gray-800"
+                >
+                  Editar cita
+                </button>
+              </div>
+
+              <UpdateAppointmentStatus
+                appointmentId={
+                  selectedAppointment.id
+                }
+                currentStatus={
+                  selectedAppointment.status
+                }
+              />
+            </>
+          )}
         </div>
       )}
     </div>
