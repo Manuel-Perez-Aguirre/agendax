@@ -13,12 +13,23 @@ export async function getAppointmentsForDate(
       id,
       start_at,
       end_at,
-      status
+      status,
+      customer:customers!appointments_customer_id_fkey (
+        id,
+        name
+      ),
+      service:services!appointments_service_id_fkey (
+        id,
+        name,
+        duration_minutes,
+        price
+      )
     `)
     .eq("business_id", businessId)
     .lt("start_at", endOfDay)
     .gt("end_at", startOfDay)
-    .neq("status", "cancelled");
+    .neq("status", "cancelled")
+    .order("start_at");
 
   if (error) {
     throw new Error(
