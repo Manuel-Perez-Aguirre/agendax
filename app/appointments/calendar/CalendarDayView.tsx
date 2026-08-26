@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import UpdateAppointmentStatus from "../UpdateAppointmentStatus";
 import EditAppointmentForm from "../EditAppointmentForm";
+import CancelAppointmentButton from "../CancelAppointmentButton";
 
 type AppointmentStatus =
   | "pending"
@@ -774,6 +775,14 @@ export default function CalendarDayView({
                   selectedAppointment.status
                 }
               />
+                <CancelAppointmentButton
+                  appointmentId={
+                    selectedAppointment.id
+                  }
+                  currentStatus={
+                    selectedAppointment.status
+                  }
+                />
             </>
           )}
         </div>
